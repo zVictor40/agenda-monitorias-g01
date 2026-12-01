@@ -1,0 +1,80 @@
+<%- include('partials/head', { titulo }) %>
+
+<section class="hero card">
+  <h2>Agenda única de horários de atendimento do campus</h2>
+  <p class="lead">
+    Consulte os horários oficiais de monitoria em um só lugar após entrar com sua conta
+    externa. A publicação de novos horários é restrita exclusivamente a contas com perfil
+    local <strong>Monitor</strong>.
+  </p>
+
+  <div class="concept-grid">
+    <div class="concept-box">
+      <h3>Autenticação (Quem é você)</h3>
+      <p>
+        Confirmada pelos provedores externos <strong>GitLab (OIDC)</strong> ou
+        <strong>GitHub (OAuth 2.0)</strong>. Ambos levam ao mesmo painel e às mesmas regras.
+      </p>
+    </div>
+    <div class="concept-box">
+      <h3>Autorização (O que você pode fazer)</h3>
+      <p>
+        Decidida exclusivamente no servidor da aplicação conforme o perfil local
+        (<strong>Estudante</strong> ou <strong>Monitor</strong>) — nunca pelo provedor escolhido.
+      </p>
+    </div>
+  </div>
+
+  <% if (erroMensagem) { %>
+    <div class="alert alert-error" role="alert">
+      <strong>Não foi possível entrar:</strong> <%= erroMensagem %>
+      <% if (provedorErro) { %>
+        (Provedor: <code><%= provedorErro %></code>)
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (infoMensagem) { %>
+    <div class="alert alert-success" role="status">
+      <%= infoMensagem %>
+    </div>
+  <% } %>
+
+  <% if (account) { %>
+    <div class="alert alert-info">
+      Você já possui sessão ativa como <strong><%= account.display_name %></strong>
+      (<%= account.providerLabel %> · <%= account.roleLabel %>).
+      <a href="/painel" class="link-strong">Ir para o painel</a>
+    </div>
+  <% } %>
+
+  <div class="login-actions">
+    <a href="/auth/gitlab" class="btn btn-gitlab">
+      Entrar com GitLab (OIDC)
+    </a>
+    <a href="/auth/github" class="btn btn-github">
+      Entrar com GitHub (OAuth 2.0)
+    </a>
+  </div>
+
+  <% if (!gitlabConfigurado || !githubConfigurado) { %>
+    <p class="hint">
+      Aviso de ambiente local: configure as credenciais no arquivo <code>.env</code> para
+      <% if (!gitlabConfigurado && !githubConfigurado) { %>
+        GitLab e GitHub.
+      <% } else if (!gitlabConfigurado) { %>
+        GitLab.
+      <% } else { %>
+        GitHub.
+      <% } %>
+    </p>
+  <% } %>
+
+  <p class="hint">
+    Os horários da agenda são exibidos apenas após autenticação bem-sucedida.
+  </p>
+</section>
+
+  </main>
+</body>
+</html>

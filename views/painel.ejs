@@ -1,0 +1,201 @@
+<%- include('partials/head', { titulo }) %>
+
+<section class="card">
+  <div class="section-header">
+    <div>
+      <h2>Identidade autenticada e perfil local</h2>
+      <p class="subtitle">
+        O provedor confirmou sua identidade; a aplicação definiu suas permissões locais.
+      </p>
+    </div>
+    <% if (account.isMonitor) { %>
+      <a href="/horarios/novo" class="btn btn-primary">+ Publicar novo horário</a>
+    <% } %>
+  </div>
+
+  <dl class="identity-grid">
+    <div>
+      <dt>Conta</dt>
+      <dd>
+        <strong><%= account.display_name %></strong>
+        <% if (account.username) { %>
+          <span class="muted">(@<%= account.username %>)</span>
+        <% } %>
+      </dd>
+    </div>
+    <div>
+      <dt>Provedor</dt>
+      <dd><%= account.providerLabel %></dd>
+    </div>
+    <div>
+      <dt>Identificador estável (issuer, id)</dt>
+      <dd><code>(<%= account.issuer %>, <%= account.external_id %>)</code></dd>
+    </div>
+    <div>
+      <dt>Perfil local</dt>
+      <dd>
+        <span class="badge <%= account.isMonitor ? 'badge-monitor' : 'badge-estudante' %>">
+          <%= account.roleLabel %>
+        </span>
+      </dd>
+    </div>
+  </dl>
+
+  <% if (!account.isMonitor) { %>
+    <div class="alert alert-info">
+      Com o perfil <strong>Estudante</strong>, você pode consultar livremente todos os
+      horários publicados. A publicação de novos horários (<code>/horarios/novo</code> e
+      <code>POST /api/horarios</code>) é negada no servidor com HTTP <strong>403</strong>.
+    </div>
+  <% } %>
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <div>
+      <h2>Horários de monitoria</h2>
+      <p class="subtitle">Ordenados por data e horário de início.</p>
+    </div>
+    <span class="count-pill"><%= horarios.length %> registro(s)</span>
+  </div>
+
+  <% if (horarios.length === 0) { %>
+    <p class="muted">Nenhum horário cadastrado na agenda.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Disciplina</th>
+            <th>Data</th>
+            <th>Início</th>
+            <th>Término</th>
+            <th>Sala</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const h of horarios) { %>
+            <tr>
+              <td>#<%= h.id %></td>
+              <td><strong><%= h.disciplina %></strong></td>
+              <td><%= h.dataFormatada %></td>
+              <td><%= h.inicio %></td>
+              <td><%= h.fim %></td>
+              <td><span class="sala-pill"><%= h.sala %></span></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <div>
+      <h2>API protegida por JWT local</h2>
+      <p class="subtitle">
+        Emita um token JWT assinado por esta aplicação (validade de 15 minutos) para
+        executar <code>POST /api/horarios</code> com <code>Authorization: Bearer</code>.
+      </p>
+    </div>
+    <button
+      id="btn-emitir-jwt"
+      type="button"
+      class="btn btn-secondary"
+      data-csrf="<%= csrfToken %>"
+    >
+      Emitir JWT local (15 min)
+    </button>
+  </div>
+
+  <div id="jwt-erro" class="alert alert-error hidden"></div>
+
+  <div id="jwt-resultado" class="jwt-box hidden">
+    <div class="jwt-meta">
+      <span>Emissor: <code id="jwt-iss"></code></span>
+      <span>Audiência: <code id="jwt-aud"></code></span>
+      <span>Sujeito (sub): <code id="jwt-sub"></code></span>
+      <span>Validade: <strong>15 minutos</strong></span>
+    </div>
+    <label for="jwt-textarea" class="field-label">Token JWT (uso local para testes):</label>
+    <textarea id="jwt-textarea" rows="4" readonly></textarea>
+    <div class="jwt-actions">
+      <button id="btn-copiar-jwt" type="button" class="btn btn-outline btn-sm">
+        Copiar token
+      </button>
+      <span id="jwt-copiado" class="muted"></span>
+    </div>
+    <details class="curl-details">
+      <summary>Ver exemplo de comando curl para POST /api/horarios</summary>
+      <pre id="curl-preview"></pre>
+    </details>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const btnEmitir = document.getElementById('btn-emitir-jwt');
+    const btnCopiar = document.getElementById('btn-copiar-jwt');
+    const boxResultado = document.getElementById('jwt-resultado');
+    const boxErro = document.getElementById('jwt-erro');
+    const textarea = document.getElementById('jwt-textarea');
+    const curlPreview = document.getElementById('curl-preview');
+    const copiadoMsg = document.getElementById('jwt-copiado');
+
+    btnEmitir.addEventListener('click', async () => {
+      boxErro.classList.add('hidden');
+      copiadoMsg.textContent = '';
+      btnEmitir.disabled = true;
+
+      try {
+        const response = await fetch('/api/token', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-Token': btnEmitir.dataset.csrf
+          }
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Falha ao emitir JWT.');
+        }
+
+        document.getElementById('jwt-iss').textContent = data.issuer;
+        document.getElementById('jwt-aud').textContent = data.audience;
+        document.getElementById('jwt-sub').textContent = data.subject;
+        textarea.value = data.token;
+        curlPreview.textContent =
+          'curl -i -X POST ' + window.location.origin + '/api/horarios \\\n' +
+          '  -H "Content-Type: application/json" \\\n' +
+          '  -H "Authorization: Bearer ' + data.token + '" \\\n' +
+          '  -d \'{"disciplina":"Redes","data":"2027-05-12","inicio":"14:00","fim":"15:00","sala":"B02"}\'';
+
+        boxResultado.classList.remove('hidden');
+      } catch (err) {
+        boxErro.textContent = err.message;
+        boxErro.classList.remove('hidden');
+      } finally {
+        btnEmitir.disabled = false;
+      }
+    });
+
+    btnCopiar.addEventListener('click', async () => {
+      if (!textarea.value) return;
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        copiadoMsg.textContent = 'Token copiado!';
+      } catch {
+        textarea.select();
+        copiadoMsg.textContent = 'Selecione e copie o texto acima.';
+      }
+    });
+  })();
+</script>
+
+  </main>
+</body>
+</html>

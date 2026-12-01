@@ -1,0 +1,103 @@
+<%- include('partials/head', { titulo }) %>
+
+<section class="card">
+  <div class="section-header">
+    <div>
+      <h2>Publicar novo horário de atendimento</h2>
+      <p class="subtitle">
+        Operação restrita ao perfil <strong>Monitor</strong>. O horário de término deve ser
+        posterior ao horário de início no mesmo dia.
+      </p>
+    </div>
+    <a href="/painel" class="btn btn-outline">Voltar ao painel</a>
+  </div>
+
+  <% if (erroValidacao) { %>
+    <div class="alert alert-error" role="alert">
+      <strong>Regra de negócio / Validação (HTTP 400):</strong> <%= erroValidacao %>
+    </div>
+  <% } %>
+
+  <% if (horarioCriado) { %>
+    <div class="alert alert-success" role="status">
+      <strong>Horário publicado com sucesso (HTTP 201)!</strong>
+      Registro <code>#<%= horarioCriado.id %></code> —
+      <strong><%= horarioCriado.disciplina %></strong>, dia
+      <strong><%= horarioCriado.dataFormatada %></strong>,
+      das <strong><%= horarioCriado.inicio %></strong> às
+      <strong><%= horarioCriado.fim %></strong>, sala
+      <strong><%= horarioCriado.sala %></strong>.
+      <a href="/painel" class="link-strong">Ver na agenda</a>
+    </div>
+  <% } %>
+
+  <form method="POST" action="/horarios" class="form-grid" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="field">
+      <label for="disciplina">Disciplina</label>
+      <input
+        id="disciplina"
+        name="disciplina"
+        type="text"
+        required
+        placeholder="Ex.: Redes"
+        value="<%= formValues.disciplina %>"
+      />
+    </div>
+
+    <div class="field">
+      <label for="sala">Sala</label>
+      <input
+        id="sala"
+        name="sala"
+        type="text"
+        required
+        placeholder="Ex.: B02"
+        value="<%= formValues.sala %>"
+      />
+    </div>
+
+    <div class="field">
+      <label for="data">Data</label>
+      <input
+        id="data"
+        name="data"
+        type="date"
+        required
+        value="<%= formValues.data %>"
+      />
+    </div>
+
+    <div class="field">
+      <label for="inicio">Horário de início</label>
+      <input
+        id="inicio"
+        name="inicio"
+        type="time"
+        required
+        value="<%= formValues.inicio %>"
+      />
+    </div>
+
+    <div class="field">
+      <label for="fim">Horário de término</label>
+      <input
+        id="fim"
+        name="fim"
+        type="time"
+        required
+        value="<%= formValues.fim %>"
+      />
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Confirmar publicação</button>
+      <a href="/painel" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="tag-curso">IFRN · Programação para Internet · G01</span>
+        <h1 class="brand"><a href="<%= account ? '/painel' : '/' %>">Agenda de Monitorias</a></h1>
+      </div>
+      <% if (account) { %>
+        <div class="topbar-user">
+          <div class="user-summary">
+            <strong><%= account.display_name %></strong>
+            <span class="meta">
+              <%= account.providerLabel %> ·
+              <span class="badge <%= account.isMonitor ? 'badge-monitor' : 'badge-estudante' %>">
+                <%= account.roleLabel %>
+              </span>
+            </span>
+          </div>
+          <form method="POST" action="/logout" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-outline btn-sm">Sair</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </header>
+  <main class="container main-content">

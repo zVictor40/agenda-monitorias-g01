@@ -1,0 +1,27 @@
+{
+  "name": "agenda-monitorias-g01",
+  "version": "1.0.0",
+  "description": "G01 - Agenda de Monitorias: Autenticação federada (GitLab OIDC e GitHub OAuth), Sessão, Autorização por perfil e API com JWT",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:reset": "node scripts/reset-db.js",
+    "db:reset:all": "node scripts/reset-db.js --all",
+    "list-users": "node scripts/list-users.js",
+    "set-role": "node scripts/set-role.js",
+    "zip": "node scripts/zip-entrega.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "jose": "^5.9.6",
+    "sql.js": "^1.12.0"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}

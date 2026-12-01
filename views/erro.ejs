@@ -1,0 +1,14 @@
+<%- include('partials/head', { titulo }) %>
+
+<section class="card error-card">
+  <span class="error-code">HTTP <%= codigo %></span>
+  <h2><%= titulo %></h2>
+  <p><%= mensagem %></p>
+  <div class="form-actions">
+    <a href="<%= voltarPara %>" class="btn btn-primary">Voltar</a>
+  </div>
+</section>
+
+  </main>
+</body>
+</html>
