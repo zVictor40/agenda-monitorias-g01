@@ -81,24 +81,7 @@ _(O terceiro provedor sorteado, Microsoft, é opcional nesta entrega e não foi 
 npm install
 ```
 
-2. Crie o arquivo `.env` a partir do exemplo:
-```bash
-cp .env.example .env
-```
-   _(No Windows PowerShell: `Copy-Item .env.example .env`)_
-
-3. Gere dois segredos fortes e distintos para `SESSION_SECRET` e `JWT_SECRET`:
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-   Preencha também as credenciais do GitLab e do GitHub no `.env`.
-
-4. Inicialize/restaure a base de demonstração:
-```bash
-npm run db:reset
-```
-
-5. Inicie o servidor:
+2. Inicie o servidor:
 ```bash
 npm start
 ```
